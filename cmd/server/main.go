@@ -7,6 +7,7 @@ import (
 
 	"Stocky/internal/config"
 	"Stocky/internal/db"
+	"Stocky/internal/pricing"
 )
 
 func main() {
@@ -24,5 +25,11 @@ func main() {
 	if err := db.Migrate(ctx, pool, log); err != nil {
 		log.Fatalf("migrate: %v", err)
 	}
+
+	prices := pricing.NewService(pool, pricing.NewMock(cfg.MockFailRate), cfg.PriceStaleAfter, log)
+	prices.RefreshAll(ctx)
+	info, err := prices.Latest(ctx, "RELIANCE")
+	log.Infof("RELIANCE = %s (stale=%v, err=%v)", info.Price, info.Stale, err)
+
 	log.Info("connected to database and migrations are up to date")
 }
