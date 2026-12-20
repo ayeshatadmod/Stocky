@@ -40,6 +40,7 @@ func NewRouter(svc *service.Service, prices *pricing.Service, log *logrus.Logger
 	// in real life they'd sit behind authentication.
 	admin := r.Group("/admin")
 	admin.POST("/prices/refresh", h.refreshPrices)
+	admin.POST("/corporate-actions", h.corporateAction)
 	admin.GET("/ledger/:eventId", h.ledgerForEvent)
 	admin.GET("/ledger-summary", h.ledgerSummary)
 	return r
@@ -188,4 +189,22 @@ func (h *Handler) ledgerSummary(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"accounts": out})
+}
+
+func (h *Handler) corporateAction(c *gin.Context) {
+	var req models.CorporateActionRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		h.badRequest(c, err)
+		return
+	}
+	out, err := h.svc.ApplyCorporateAction(c.Request.Context(), req)
+	if err != nil {
+		h.fail(c, err)
+		return
+	}
+	status := http.StatusCreated
+	if out.Duplicate {
+		status = http.StatusOK // we'd already done this one
+	}
+	c.JSON(status, out)
 }
