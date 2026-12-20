@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "Stocky API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "base_url", "value": "http://localhost:8080" }],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{base_url}}/health" }
+    },
+    {
+      "name": "POST /reward",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/reward",
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"event_id\": \"evt-001\",\n  \"user_id\": \"user_1\",\n  \"symbol\": \"RELIANCE\",\n  \"quantity\": \"10.5\",\n  \"reason\": \"onboarding\"\n}"
+        }
+      }
+    },
+    {
+      "name": "POST /reward (second stock)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/reward",
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"event_id\": \"evt-002\",\n  \"user_id\": \"user_1\",\n  \"symbol\": \"TCS\",\n  \"quantity\": \"3\",\n  \"reason\": \"referral\"\n}"
+        }
+      }
+    },
+    {
+      "name": "GET /today-stocks/{userId}",
+      "request": { "method": "GET", "url": "{{base_url}}/today-stocks/user_1" }
+    },
+    {
+      "name": "GET /historical-inr/{userId}",
+      "request": { "method": "GET", "url": "{{base_url}}/historical-inr/user_1" }
+    },
+    {
+      "name": "GET /stats/{userId}",
+      "request": { "method": "GET", "url": "{{base_url}}/stats/user_1" }
+    },
+    {
+      "name": "GET /portfolio/{userId} (bonus)",
+      "request": { "method": "GET", "url": "{{base_url}}/portfolio/user_1" }
+    },
+    {
+      "name": "POST /reward/{eventId}/reverse (refund)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/reward/evt-001/reverse",
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"adjustment_id\": \"adj-001\",\n  \"quantity\": \"1.5\",\n  \"reason\": \"customer refund\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin: GET ledger for an event (fees visible here)",
+      "request": { "method": "GET", "url": "{{base_url}}/admin/ledger/evt-001" }
+    },
+    {
+      "name": "Admin: GET ledger summary",
+      "request": { "method": "GET", "url": "{{base_url}}/admin/ledger-summary" }
+    },
+    {
+      "name": "Admin: POST refresh prices",
+      "request": { "method": "POST", "url": "{{base_url}}/admin/prices/refresh" }
+    },
+    {
+      "name": "Admin: POST corporate action (SPLIT 1:2)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/admin/corporate-actions",
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"action_key\": \"split-tcs-1\",\n  \"type\": \"SPLIT\",\n  \"symbol\": \"TCS\",\n  \"ratio_old\": \"1\",\n  \"ratio_new\": \"2\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Admin: POST corporate action (DELISTING)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{base_url}}/admin/corporate-actions",
+        "body": {
+          "mode": "raw",
+          "options": { "raw": { "language": "json" } },
+          "raw": "{\n  \"action_key\": \"delist-hdfc-1\",\n  \"type\": \"DELISTING\",\n  \"symbol\": \"HDFCBANK\",\n  \"final_price\": \"1500.00\"\n}"
+        }
+      }
+    }
+  ]
+}
